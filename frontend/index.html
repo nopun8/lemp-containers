@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Containerized LEMP Stack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h2::before {
+            content: "▸";
+            color: #667eea;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #2196F3;
+        }
+
+        .time-box {
+            background-color: #f1f8e9;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 3px solid #4CAF50;
+            font-size: 1.1em;
+        }
+
+        .time-display {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .error {
+            background-color: #ffebee;
+            border-left-color: #f44336;
+            color: #c62828;
+        }
+
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .meta-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-ok {
+            background-color: #4CAF50;
+        }
+
+        .status-error {
+            background-color: #f44336;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .footer {
+            background-color: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .architecture {
+            background-color: #fff3e0;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #ff9800;
+            margin-top: 15px;
+        }
+
+        .architecture h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+
+        .architecture ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .architecture li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .architecture li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #ff9800;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐳 Containerized LEMP Stack</h1>
+            <p>Frontend (Nginx) • Backend (Flask/Gunicorn) • Database (MySQL)</p>
+        </div>
+
+        <div class="content">
+            <!-- Greeting Message Card -->
+            <div class="card">
+                <h2>Backend Connection Status</h2>
+                <div id="msg" class="info-box loading">
+                    <span class="status-indicator"></span>
+                    Loading...
+                </div>
+            </div>
+
+            <!-- MySQL Time Card -->
+            <div class="card">
+                <h2>MySQL Server Time</h2>
+                <div id="time" class="time-box loading">
+                    <span class="status-indicator"></span>
+                    Loading time from database...
+                </div>
+                <div class="button-group">
+                    <button onclick="refreshTime()" id="refreshBtn">🔄 Refresh Time</button>
+                    <button onclick="toggleAutoRefresh()" id="autoRefreshBtn">⏸️ Pause Auto-Refresh</button>
+                </div>
+                <div class="meta-info" id="timeMetaInfo"></div>
+            </div>
+
+            <!-- Application Info Card -->
+            <div class="card">
+                <h2>Application Information</h2>
+                <div id="appInfo" class="info-box loading">
+                    Loading application info...
+                </div>
+                
+                <div class="architecture">
+                    <h3>Architecture Components</h3>
+                    <ul>
+                        <li><strong>Frontend:</strong> Nginx (Alpine Linux) serving static HTML</li>
+                        <li><strong>Backend:</strong> Python Flask with Gunicorn WSGI server</li>
+                        <li><strong>Database:</strong> MySQL 8.4 with persistent volume</li>
+                        <li><strong>Orchestration:</strong> Docker Compose</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Built with Docker 🐳 | Deployed on Linux VM ☁️</p>
+            <p>Auto-refresh enabled every 10 seconds</p>
+        </div>
+    </div>
+
+    <script>
+        let autoRefreshInterval = null;
+        let autoRefreshEnabled = true;
+
+        // Fetch greeting message from backend
+        function fetchGreeting() {
+            fetch('/api')
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(d => {
+                    const msgDiv = document.getElementById('msg');
+                    msgDiv.innerHTML = `<span class="status-indicator status-ok"></span><strong>${d.message}</strong>`;
+                    msgDiv.className = 'info-box';
+                })
+                .catch(e => {
+                    const msgDiv = document.getElementById('msg');
+                    msgDiv.className = 'info-box error';
+                    msgDiv.innerHTML = `<span class="status-indicator status-error"></span>API Connection Error: ${e.message}`;
+                });
+        }
+
+        // Fetch and display MySQL server time
+        function fetchTime() {
+            const timeDiv = document.getElementById('time');
+            const refreshBtn = document.getElementById('refreshBtn');
+            
+            refreshBtn.disabled = true;
+            
+            fetch('/api/time')
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(d => {
+                    if (d.status === 'success') {
+                        timeDiv.innerHTML = `
+                            <span class="status-indicator status-ok"></span>
+                            <div class="time-display">${d.server_time}</div>
+                            <em>${d.message}</em>
+                        `;
+                        timeDiv.className = 'time-box';
+                        
+                        // Update meta info
+                        document.getElementById('timeMetaInfo').innerHTML = `
+                            <strong>Database:</strong> ${d.database} | 
+                            <strong>MySQL Version:</strong> ${d.mysql_version}
+                        `;
+                    } else {
+                        throw new Error(d.message);
+                    }
+                })
+                .catch(e => {
+                    timeDiv.className = 'time-box error';
+                    timeDiv.innerHTML = `<span class="status-indicator status-error"></span>Time Fetch Error: ${e.message}`;
+                })
+                .finally(() => {
+                    refreshBtn.disabled = false;
+                });
+        }
+
+        // Fetch application information
+        function fetchAppInfo() {
+            fetch('/api/info')
+                .then(r => r.json())
+                .then(d => {
+                    const infoDiv = document.getElementById('appInfo');
+                    let endpointsHTML = '<ul style="margin-top: 10px; list-style: none; padding-left: 0;">';
+                    for (const [endpoint, description] of Object.entries(d.endpoints)) {
+                        endpointsHTML += `<li style="padding: 5px 0;"><strong>${endpoint}</strong>: ${description}</li>`;
+                    }
+                    endpointsHTML += '</ul>';
+                    
+                    infoDiv.innerHTML = `
+                        <span class="status-indicator status-ok"></span>
+                        <strong>${d.app_name}</strong> (v${d.version})
+                        <div style="margin-top: 15px;"><strong>Available API Endpoints:</strong></div>
+                        ${endpointsHTML}
+                    `;
+                    infoDiv.className = 'info-box';
+                })
+                .catch(e => {
+                    console.log('Could not fetch app info:', e);
+                });
+        }
+
+        // Manual refresh function
+        function refreshTime() {
+            fetchTime();
+        }
+
+        // Toggle auto-refresh
+        function toggleAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            
+            if (autoRefreshEnabled) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+                autoRefreshEnabled = false;
+                btn.textContent = '▶️ Resume Auto-Refresh';
+                btn.style.background = '#ff9800';
+            } else {
+                startAutoRefresh();
+                autoRefreshEnabled = true;
+                btn.textContent = '⏸️ Pause Auto-Refresh';
+                btn.style.background = '';
+            }
+        }
+
+        // Start auto-refresh
+        function startAutoRefresh() {
+            autoRefreshInterval = setInterval(fetchTime, 10000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchGreeting();
+            fetchTime();
+            fetchAppInfo();
+            startAutoRefresh();
+        });
+    </script>
+</body>
+</html>
